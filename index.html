@@ -1,0 +1,1111 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Generator Nomor Meja — by Putra</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',Arial,sans-serif;background:#f3f4f6;padding:10px;font-size:14px;color:#111}
+h2{font-size:16px;margin-bottom:8px;color:#111}
+
+/* PANEL */
+.panel{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.sec{font-weight:700;font-size:11px;padding:5px 0 4px;border-bottom:2px solid #e5e7eb;margin:10px 0 6px;color:#374151;text-transform:uppercase;letter-spacing:.5px}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px}
+.g4{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px}
+.gf{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:5px}
+
+/* INPUTS */
+input[type=text],input[type=number],select,textarea{
+  padding:6px 8px;border:1px solid #d1d5db;border-radius:6px;
+  width:100%;font-size:13px;background:#fff;color:#111;
+  font-family:inherit;
+}
+input:focus,select:focus,textarea:focus{outline:none;border-color:#3b82f6;box-shadow:0 0 0 2px rgba(59,130,246,.15)}
+input[type=file]{padding:4px;font-size:12px;width:100%;border:1px solid #d1d5db;border-radius:6px;background:#fff;color:#111}
+label.chk{display:flex;align-items:center;gap:5px;cursor:pointer;font-size:13px;padding:3px 0;color:#111}
+label.chk input[type=checkbox]{width:15px;height:15px;cursor:pointer}
+.lbl{font-size:11px;color:#6b7280;margin-bottom:2px;font-weight:500}
+textarea{resize:vertical;line-height:1.5}
+
+/* BUTTONS */
+.btn{padding:7px 11px;border:none;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;transition:all .15s;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.btn-blue{background:#3b82f6;color:#fff}.btn-blue:hover{background:#2563eb}
+.btn-green{background:#10b981;color:#fff}.btn-green:hover{background:#059669}
+.btn-red{background:#ef4444;color:#fff}.btn-red:hover{background:#dc2626}
+.btn-orange{background:#f59e0b;color:#fff}.btn-orange:hover{background:#d97706}
+.btn-purple{background:#8b5cf6;color:#fff}.btn-purple:hover{background:#7c3aed}
+.btn-gray{background:#6b7280;color:#fff}.btn-gray:hover{background:#4b5563}
+.btn-dark{background:#1f2937;color:#fff}.btn-dark:hover{background:#111}
+.btn-cyan{background:#06b6d4;color:#fff}.btn-cyan:hover{background:#0891b2}
+.brow{display:flex;flex-wrap:wrap;gap:5px;margin-top:5px}
+
+/* STATS */
+#stats{background:#f0fdf4;border:1px solid #bbf7d0;border-radius:8px;padding:8px;margin-top:6px}
+#stats h4{color:#166534;font-size:12px;margin-bottom:3px}
+.sboxes{display:grid;grid-template-columns:repeat(auto-fit,minmax(72px,1fr));gap:4px;margin-top:4px}
+.sbox{background:#fff;border:1px solid #d1fae5;border-radius:5px;padding:4px 6px;text-align:center}
+.sn{font-size:15px;font-weight:700;color:#059669}.sl{font-size:10px;color:#6b7280}
+
+/* TABS */
+.tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:2px solid #e5e7eb;margin-bottom:8px}
+.tb{padding:6px 11px;border:none;background:none;cursor:pointer;font-size:12px;color:#6b7280;border-radius:6px 6px 0 0;border-bottom:3px solid transparent;font-weight:600;transition:all .15s}
+.tb.on{color:#3b82f6;border-bottom:3px solid #3b82f6;background:#eff6ff}
+.tpanel{display:none}.tpanel.on{display:block}
+
+/* PREVIEW */
+#previewWrap{background:#fff;border-radius:10px;padding:12px;margin-bottom:10px;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.cards{display:grid;gap:6px}
+
+/* ======= CARD (PREVIEW) ======= */
+.card{
+  border:1.5px solid #000;
+  background:#fff;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  padding:5px;
+  text-align:center;
+  color:#000;
+}
+
+/* Crop marks */
+.cm-tl,.cm-tr,.cm-bl,.cm-br{position:absolute;width:10px;height:10px;pointer-events:none}
+.cm-tl{top:-5px;left:-5px;border-top:1px solid #000;border-left:1px solid #000}
+.cm-tr{top:-5px;right:-5px;border-top:1px solid #000;border-right:1px solid #000}
+.cm-bl{bottom:-5px;left:-5px;border-bottom:1px solid #000;border-left:1px solid #000}
+.cm-br{bottom:-5px;right:-5px;border-bottom:1px solid #000;border-right:1px solid #000}
+
+/* Card elements — draggable in edit mode */
+.cel{
+  width:100%;
+  text-align:center;
+  position:relative;
+  color:#000;
+}
+/* Absolute pos mode for drag */
+.card.drag-mode .cel{
+  position:absolute;
+  transform:translate(-50%,-50%);
+  width:92%;
+  left:50%;
+  cursor:grab;
+  outline:1.5px dashed #3b82f6;
+  border-radius:3px;
+  padding:2px;
+  background:rgba(59,130,246,.05);
+  z-index:1;
+}
+.card.drag-mode .cel:hover{background:rgba(59,130,246,.13)}
+.card.drag-mode .cel.dragging{cursor:grabbing;outline:2px solid #ef4444;z-index:999}
+.el-tag{
+  position:absolute;top:-14px;left:50%;transform:translateX(-50%);
+  background:#3b82f6;color:#fff;font-size:9px;padding:1px 4px;
+  border-radius:3px;white-space:nowrap;pointer-events:none;z-index:100
+}
+
+.c-kop{line-height:1.3}
+.c-no{font-weight:900;line-height:1}
+.c-kelas{font-weight:600}
+.c-qr{display:flex;justify-content:center;align-items:center}
+.c-qr img,.c-qr canvas{display:block}
+.c-logo img{max-width:100%;object-fit:contain;display:block;margin:0 auto}
+
+/* Edit bar */
+#editBar{
+  background:#dbeafe;border:2px solid #3b82f6;border-radius:8px;
+  padding:8px 12px;margin-bottom:8px;display:none;
+  align-items:center;gap:10px;flex-wrap:wrap
+}
+#editBar.show{display:flex}
+#editBar span{color:#1e40af;font-size:13px}
+.edit-first .card:first-child{outline:3px solid #3b82f6;outline-offset:2px}
+
+/* DARK MODE */
+body.dark{background:#111;color:#e5e7eb}
+body.dark h2{color:#e5e7eb}
+body.dark .panel,body.dark #previewWrap{background:#1f2937;color:#e5e7eb}
+body.dark input[type=text],body.dark input[type=number],body.dark select,body.dark input[type=file],body.dark textarea{
+  background:#374151;color:#e5e7eb;border-color:#4b5563
+}
+body.dark .sec{color:#9ca3af;border-color:#374151}
+body.dark .lbl{color:#9ca3af}
+body.dark label.chk{color:#e5e7eb}
+body.dark #stats{background:#064e3b;border-color:#065f46}
+body.dark #stats h4{color:#6ee7b7}
+body.dark .sbox{background:#1f2937;border-color:#065f46}
+body.dark .sn{color:#34d399}
+body.dark .sbox .sl{color:#9ca3af}
+body.dark .card{background:#fff;color:#000}
+body.dark .cel{color:#000}
+body.dark .tabs{border-color:#374151}
+body.dark .tb{color:#9ca3af}
+body.dark .tb.on{background:#1e3a8a;color:#93c5fd;border-color:#3b82f6}
+body.dark #editBar{background:#1e3a8a;border-color:#3b82f6}
+body.dark #editBar span{color:#bfdbfe}
+body.dark .info-box{background:#1e3a8a;border-color:#3b82f6;color:#bfdbfe}
+body.dark .warn-box{background:#713f12;border-color:#d97706;color:#fde68a}
+body.dark #previewInfo{color:#9ca3af}
+
+/* Info/warn boxes */
+.info-box{background:#eff6ff;border:1px solid #bfdbfe;border-radius:7px;padding:8px;font-size:12px;margin-bottom:6px;color:#1e40af}
+.warn-box{background:#fffbeb;border:1px solid #fbbf24;border-radius:7px;padding:8px;font-size:12px;margin-bottom:6px;color:#92400e}
+
+/* Notif */
+#notif{position:fixed;bottom:16px;right:16px;background:#059669;color:#fff;padding:9px 14px;border-radius:8px;font-size:12px;z-index:9999;transform:translateY(60px);opacity:0;transition:all .25s;pointer-events:none;max-width:300px;font-weight:500}
+#notif.show{transform:translateY(0);opacity:1}
+
+/* Progress overlay */
+#poverlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:9998;align-items:center;justify-content:center}
+#poverlay.show{display:flex}
+#pbox{background:#fff;border-radius:12px;padding:24px 32px;text-align:center;min-width:260px;box-shadow:0 8px 32px rgba(0,0,0,.25)}
+#pstatus{font-size:14px;font-weight:700;color:#1f2937;margin-bottom:10px}
+#pbar-wrap{width:100%;background:#e5e7eb;border-radius:99px;height:10px;overflow:hidden}
+#pbar-fill{height:10px;background:linear-gradient(90deg,#3b82f6,#8b5cf6);border-radius:99px;transition:width .3s}
+#pdetail{font-size:12px;color:#6b7280;margin-top:8px}
+
+#customRow{display:none}
+
+/* Quality selector */
+.quality-opts{display:flex;gap:6px;flex-wrap:wrap}
+.qbtn{padding:7px 14px;border:2px solid #d1d5db;border-radius:6px;cursor:pointer;font-size:12px;font-weight:600;background:#fff;color:#374151;transition:all .15s}
+.qbtn.selected{border-color:#3b82f6;background:#eff6ff;color:#1d4ed8}
+body.dark .qbtn{background:#374151;color:#e5e7eb;border-color:#4b5563}
+body.dark .qbtn.selected{border-color:#3b82f6;background:#1e3a8a;color:#93c5fd}
+
+@media(max-width:600px){.g3{grid-template-columns:1fr 1fr}.g4{grid-template-columns:1fr 1fr}.btn{font-size:11px;padding:5px 8px}}
+@media print{.panel,.no-print,#editBar{display:none!important}body{padding:0;background:#fff}#previewWrap{box-shadow:none;padding:0}.card{page-break-inside:avoid;break-inside:avoid}}
+</style>
+</head>
+<body>
+
+<!-- PROGRESS OVERLAY -->
+<div id="poverlay">
+  <div id="pbox">
+    <div id="pstatus">Memproses PDF...</div>
+    <div id="pbar-wrap"><div id="pbar-fill" style="width:0%"></div></div>
+    <div id="pdetail">Mohon tunggu</div>
+  </div>
+</div>
+<div id="notif"></div>
+
+<!-- EDIT BAR -->
+<div id="editBar">
+  <span style="font-weight:700;font-size:13px">✏️ EDIT MODE AKTIF</span>
+  <span>Seret elemen di kartu pertama untuk ubah posisi. Berlaku ke semua kartu.</span>
+  <button class="btn btn-red" onclick="toggleEdit()">✕ Keluar Edit Mode</button>
+  <button class="btn btn-gray" onclick="resetPos()">↺ Reset Posisi</button>
+</div>
+
+<div class="panel no-print">
+<h2>📋 Generator Nomor Meja FULL PRO &nbsp;<span style="font-size:11px;color:#6b7280;font-weight:400">made by Putra</span></h2>
+
+<div class="tabs">
+  <button class="tb on" onclick="tab('t1',this)">📊 Data</button>
+  <button class="tb" onclick="tab('t2',this)">🎨 Tampilan</button>
+  <button class="tb" onclick="tab('t3',this)">📝 Kop Kartu</button>
+  <button class="tb" onclick="tab('t4',this)">📄 Layout</button>
+  <button class="tb" onclick="tab('t5',this)">📤 Export</button>
+  <button class="tb" onclick="tab('t6',this)">💾 Template</button>
+</div>
+
+<!-- TAB DATA -->
+<div id="t1" class="tpanel on">
+  <div class="sec">🏫 Identitas Sekolah</div>
+  <div class="g2">
+    <div><div class="lbl">Nama Sekolah</div><input type="text" id="school" value="KLUMPRIT 04" oninput="gen()"></div>
+    <div><div class="lbl">Nama Kecamatan</div><input type="text" id="district" value="NUSAWUNGU" oninput="gen()"></div>
+  </div>
+
+  <div class="sec">📥 Import Data Siswa</div>
+  <div class="g3">
+    <div><div class="lbl">📊 XLSX / CSV</div><input type="file" id="xlsxFile" accept=".xlsx,.xls,.csv"></div>
+    <div><div class="lbl">📝 Word (.docx)</div><input type="file" id="wordFile" accept=".docx"></div>
+    <div><div class="lbl">📄 PDF</div><input type="file" id="pdfFile" accept=".pdf"></div>
+  </div>
+  <div id="importStatus" style="font-size:12px;color:#6b7280;margin-top:4px;padding:6px;background:#f9fafb;border-radius:5px;border:1px solid #e5e7eb">
+    Belum ada data. Auto-detect kolom: Nama / NISN / Kelas
+  </div>
+
+  <div class="sec">👥 Jumlah Siswa Per Kelas</div>
+  <div class="g3">
+    <div><div class="lbl">Kelas 1</div><input type="number" id="j1" value="28" min="0" onchange="gen()"></div>
+    <div><div class="lbl">Kelas 2</div><input type="number" id="j2" value="25" min="0" onchange="gen()"></div>
+    <div><div class="lbl">Kelas 3</div><input type="number" id="j3" value="30" min="0" onchange="gen()"></div>
+    <div><div class="lbl">Kelas 4</div><input type="number" id="j4" value="29" min="0" onchange="gen()"></div>
+    <div><div class="lbl">Kelas 5</div><input type="number" id="j5" value="27" min="0" onchange="gen()"></div>
+    <div><div class="lbl">Kelas 6</div><input type="number" id="j6" value="31" min="0" onchange="gen()"></div>
+  </div>
+
+  <div class="sec">🔍 Filter & Mode</div>
+  <div class="g2">
+    <div><div class="lbl">Filter Kelas</div>
+      <select id="filterK" onchange="gen()">
+        <option value="0">Semua Kelas</option>
+        <option value="1">Kelas 1</option><option value="2">Kelas 2</option>
+        <option value="3">Kelas 3</option><option value="4">Kelas 4</option>
+        <option value="5">Kelas 5</option><option value="6">Kelas 6</option>
+      </select>
+    </div>
+    <div><div class="lbl">Mode Nomor Meja</div>
+      <select id="modeN" onchange="gen()">
+        <option value="reset">Reset Per Kelas (01, 02 ...)</option>
+        <option value="kontinu">Kontinu Seluruh Sekolah</option>
+      </select>
+    </div>
+  </div>
+  <div id="stats"></div>
+</div>
+
+<!-- TAB TAMPILAN -->
+<div id="t2" class="tpanel">
+  <div class="sec">🔢 Ukuran Kartu</div>
+  <div class="g3">
+    <div><div class="lbl">Kartu Per Baris</div><select id="layout" onchange="gen()"></select></div>
+    <div><div class="lbl">Tinggi Kartu (px)</div><input type="number" id="cardH" value="220" min="80" max="600" onchange="gen()"></div>
+    <div><div class="lbl">Gap Kartu (px)</div><input type="number" id="cardGap" value="6" min="0" max="30" onchange="gen()"></div>
+  </div>
+
+  <div class="sec">🔤 Font Size</div>
+  <div class="g4">
+    <div><div class="lbl">Nomor Meja (px)</div><input type="number" id="fontSize" value="60" min="20" max="130" onchange="gen()"></div>
+    <div><div class="lbl">Kop (px)</div><input type="number" id="fontKop" value="10" min="6" max="20" onchange="gen()"></div>
+    <div><div class="lbl">Nama Siswa (px)</div><input type="number" id="fontNama" value="9" min="6" max="18" onchange="gen()"></div>
+    <div><div class="lbl">NISN (px)</div><input type="number" id="fontNISN" value="9" min="6" max="18" onchange="gen()"></div>
+  </div>
+  <div class="g3">
+    <div><div class="lbl">Kelas (px)</div><input type="number" id="fontKls" value="11" min="7" max="20" onchange="gen()"></div>
+    <div><div class="lbl">Logo (px)</div><input type="number" id="logoSz" value="45" min="20" max="120" onchange="gen()"></div>
+    <div><div class="lbl">QR Code (px)</div><input type="number" id="qrSz" value="48" min="30" max="120" onchange="gen()"></div>
+  </div>
+
+  <div class="sec">🖼️ Logo</div>
+  <div class="g2">
+    <div><div class="lbl">Upload Logo</div><input type="file" id="logoFile" accept="image/*"></div>
+    <div style="padding-top:16px">
+      <label class="chk"><input type="checkbox" id="showLogo" checked onchange="gen()"> Tampilkan Logo</label>
+      <button class="btn btn-gray" style="margin-top:4px;font-size:11px" onclick="clearLogo()">🗑 Hapus Logo</button>
+    </div>
+  </div>
+
+  <div class="sec">✅ Elemen Kartu</div>
+  <div class="gf">
+    <label class="chk"><input type="checkbox" id="showKop" checked onchange="gen()"> Kop Sekolah</label>
+    <label class="chk"><input type="checkbox" id="showKelas" checked onchange="gen()"> Nama Kelas</label>
+    <label class="chk"><input type="checkbox" id="showNama" checked onchange="gen()"> Nama Siswa</label>
+    <label class="chk"><input type="checkbox" id="showNISN" checked onchange="gen()"> NISN</label>
+    <label class="chk"><input type="checkbox" id="showQR" checked onchange="gen()"> QR Code</label>
+    <label class="chk"><input type="checkbox" id="cropMark" onchange="gen()"> Crop Mark</label>
+    <label class="chk"><input type="checkbox" id="zigzag" onchange="gen()"> Zig-Zag</label>
+  </div>
+
+  <div class="sec">✏️ Editor Posisi Elemen (Drag & Drop)</div>
+  <div class="warn-box">
+    Aktifkan <strong>Edit Mode</strong>, lalu seret elemen langsung di kartu pertama. Posisi berlaku ke semua kartu dan tersimpan otomatis.
+  </div>
+  <div class="brow">
+    <button class="btn btn-blue" onclick="toggleEdit()">✏️ Toggle Edit Mode</button>
+    <button class="btn btn-gray" onclick="resetPos()">↺ Reset Posisi</button>
+  </div>
+
+  <div class="sec">🌙 Tema</div>
+  <div class="brow">
+    <button class="btn btn-dark" onclick="toggleDark()">🌙 Dark / Light Mode</button>
+  </div>
+</div>
+
+<!-- TAB KOP KARTU -->
+<div id="t3" class="tpanel">
+  <div class="sec">📝 Edit Teks Kop Kartu</div>
+  <div class="info-box">
+    Edit baris kop kartu di bawah. Gunakan sesuai kebutuhan. Perubahan langsung tampil di preview.
+  </div>
+  <div style="display:flex;flex-direction:column;gap:8px;margin-top:4px">
+    <div>
+      <div class="lbl">Baris 1</div>
+      <input type="text" id="kop1" value="DINAS PENDIDIKAN DAN KEBUDAYAAN" oninput="gen()">
+    </div>
+    <div>
+      <div class="lbl">Baris 2 (Kecamatan)</div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:12px;color:#6b7280;white-space:nowrap">KECAMATAN</span>
+        <input type="text" id="district" value="NUSAWUNGU" oninput="gen()">
+      </div>
+    </div>
+    <div>
+      <div class="lbl">Baris 3</div>
+      <input type="text" id="kop3" value="SEKOLAH DASAR NEGERI" oninput="gen()">
+    </div>
+    <div>
+      <div class="lbl">Baris 4 (Nama Sekolah)</div>
+      <input type="text" id="school" value="KLUMPRIT 04" oninput="gen()">
+    </div>
+    <div>
+      <div class="lbl">Baris 5 (opsional, kosongkan jika tidak perlu)</div>
+      <input type="text" id="kop5" value="" placeholder="Baris tambahan..." oninput="gen()">
+    </div>
+  </div>
+  <div class="brow" style="margin-top:10px">
+    <button class="btn btn-gray" onclick="resetKop()">↺ Reset Kop Default</button>
+  </div>
+</div>
+
+<!-- TAB LAYOUT -->
+<div id="t4" class="tpanel">
+  <div class="sec">📄 Ukuran Kertas</div>
+  <div class="g3">
+    <div><div class="lbl">Jenis Kertas</div>
+      <select id="paper" onchange="onPaper()">
+        <option value="A4">A4 (210×297mm)</option>
+        <option value="F4">F4 (215×330mm)</option>
+        <option value="Legal">Legal (216×356mm)</option>
+        <option value="Letter">Letter (216×279mm)</option>
+        <option value="Custom">Custom</option>
+      </select>
+    </div>
+    <div><div class="lbl">Orientasi</div>
+      <select id="orient" onchange="gen()">
+        <option value="portrait">Portrait</option>
+        <option value="landscape">Landscape</option>
+      </select>
+    </div>
+  </div>
+  <div id="customRow" class="g2" style="margin-top:5px">
+    <div><div class="lbl">Lebar (mm)</div><input type="number" id="cwW" value="210" onchange="gen()"></div>
+    <div><div class="lbl">Tinggi (mm)</div><input type="number" id="cwH" value="297" onchange="gen()"></div>
+  </div>
+
+  <div class="sec">📐 Margin (mm)</div>
+  <div class="g4">
+    <div><div class="lbl">Atas</div><input type="number" id="mt" value="10" min="0" onchange="gen()"></div>
+    <div><div class="lbl">Bawah</div><input type="number" id="mb" value="10" min="0" onchange="gen()"></div>
+    <div><div class="lbl">Kiri</div><input type="number" id="ml" value="10" min="0" onchange="gen()"></div>
+    <div><div class="lbl">Kanan</div><input type="number" id="mr" value="10" min="0" onchange="gen()"></div>
+  </div>
+
+  <div class="sec">🖨️ Cetak Langsung</div>
+  <div class="brow">
+    <button class="btn btn-blue" onclick="gen()">🔄 Refresh Preview</button>
+    <button class="btn btn-green" onclick="window.print()">🖨️ Cetak</button>
+  </div>
+</div>
+
+<!-- TAB EXPORT -->
+<div id="t5" class="tpanel">
+  <div class="sec">🎯 Kualitas Export PDF</div>
+  <div class="quality-opts">
+    <button class="qbtn selected" id="q-high" onclick="setQuality('high')">⭐ Tinggi<br><small>Scale 3 · JPEG 98%</small></button>
+    <button class="qbtn" id="q-std" onclick="setQuality('std')">✅ Standar<br><small>Scale 2 · JPEG 92%</small></button>
+    <button class="qbtn" id="q-low" onclick="setQuality('low')">💨 Rendah<br><small>Scale 1.5 · JPEG 75%</small></button>
+  </div>
+
+  <div class="sec">📄 Export PDF</div>
+  <div class="info-box">
+    ✅ Setiap halaman dirender terpisah → kartu dijamin tidak terpotong antar halaman.
+  </div>
+  <div class="brow">
+    <button class="btn btn-red" onclick="exportPDFAll()">📄 PDF Semua Kelas</button>
+    <button class="btn btn-orange" onclick="exportPDFByKelas()">📄 PDF Per Kelas (ZIP)</button>
+  </div>
+
+  <div class="sec">📦 Export ZIP</div>
+  <div class="brow">
+    <button class="btn btn-purple" onclick="exportPDFByKelas()">📦 ZIP (Kelas1.pdf ... Kelas6.pdf)</button>
+  </div>
+
+  <div class="sec">🖼️ Export Gambar</div>
+  <div class="brow">
+    <button class="btn btn-green" onclick="exportPNG()">🖼️ Export PNG</button>
+    <button class="btn btn-gray" onclick="exportJPG()">🖼️ Export JPG</button>
+  </div>
+</div>
+
+<!-- TAB TEMPLATE -->
+<div id="t6" class="tpanel">
+  <div class="sec">💾 Template Pengaturan</div>
+  <div class="brow">
+    <button class="btn btn-green" onclick="saveTmpl()">💾 Simpan Template</button>
+    <button class="btn btn-blue" onclick="loadTmpl()">📂 Load Template</button>
+    <button class="btn btn-orange" onclick="exportTmplJSON()">⬆ Export JSON</button>
+    <button class="btn btn-purple" onclick="document.getElementById('impTmpl').click()">⬇ Import JSON</button>
+    <input type="file" id="impTmpl" accept=".json" style="display:none" onchange="importTmplJSON(this)">
+  </div>
+  <div style="margin-top:8px;font-size:12px;color:#6b7280">
+    Template menyimpan semua pengaturan + posisi elemen + kop kartu ke localStorage. Export JSON untuk backup atau kirim ke perangkat lain.
+  </div>
+
+  <div class="sec">📥 Import Template dari File</div>
+  <div class="g3">
+    <div><div class="lbl">XLSX</div><input type="file" id="xlsxTmpl" accept=".xlsx,.xls" title="Import pengaturan dari XLSX"></div>
+    <div><div class="lbl">Word (.docx)</div><input type="file" id="wordTmpl" accept=".docx" title="Import pengaturan dari Word"></div>
+    <div><div class="lbl">JSON</div><input type="file" id="jsonTmpl" accept=".json" onchange="importTmplJSON(this)"></div>
+  </div>
+  <div class="info-box" style="margin-top:6px">
+    Format XLSX/Word: Kolom A = Nama Setting, Kolom B = Nilai. Contoh: school | KLUMPRIT 04
+  </div>
+</div>
+</div><!-- end panel -->
+
+<!-- PREVIEW -->
+<div id="previewWrap">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:4px" class="no-print">
+    <b style="font-size:13px">👁 Preview Kartu</b>
+    <span id="previewInfo" style="font-size:12px;color:#6b7280"></span>
+  </div>
+  <div id="preview"><div class="cards" id="cards"></div></div>
+</div>
+
+<script>
+// ===== PDF.JS WORKER =====
+if(window['pdfjs-dist/build/pdf'])
+  window['pdfjs-dist/build/pdf'].GlobalWorkerOptions.workerSrc=
+    'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+// ===== STATE =====
+let logo='', siswa=[], editMode=false;
+let pdfQuality='high';
+
+const DEF_POS={
+  logo: {x:50,y:6},
+  kop:  {x:50,y:20},
+  no:   {x:50,y:46},
+  kelas:{x:50,y:68},
+  nama: {x:50,y:78},
+  nisn: {x:50,y:86},
+  qr:   {x:50,y:94},
+};
+let elPos=loadElPos();
+
+function loadElPos(){
+  try{const s=localStorage.getItem('nmv9_pos');if(s)return Object.assign(deepClone(DEF_POS),JSON.parse(s));}catch(e){}
+  return deepClone(DEF_POS);
+}
+function saveElPos(){localStorage.setItem('nmv9_pos',JSON.stringify(elPos));}
+function deepClone(o){return JSON.parse(JSON.stringify(o));}
+function resetPos(){elPos=deepClone(DEF_POS);saveElPos();gen();notif('Posisi direset ke default');}
+
+// ===== QUALITY =====
+function setQuality(q){
+  pdfQuality=q;
+  document.querySelectorAll('.qbtn').forEach(b=>b.classList.remove('selected'));
+  document.getElementById('q-'+q).classList.add('selected');
+  notif('Kualitas PDF: '+(q==='high'?'Tinggi':q==='std'?'Standar':'Rendah'));
+}
+function getQualityParams(){
+  if(pdfQuality==='high')return{scale:3,jpegQ:0.98};
+  if(pdfQuality==='std')return{scale:2,jpegQ:0.92};
+  return{scale:1.5,jpegQ:0.75};
+}
+
+// ===== UI =====
+function notif(msg,color='#059669'){
+  const n=document.getElementById('notif');
+  n.textContent=msg;n.style.background=color;n.classList.add('show');
+  clearTimeout(n._t);n._t=setTimeout(()=>n.classList.remove('show'),3000);
+}
+function showProg(show,status='',pct=0,detail=''){
+  document.getElementById('poverlay').classList.toggle('show',show);
+  if(show){document.getElementById('pstatus').textContent=status;document.getElementById('pdetail').textContent=detail;}
+  setPct(pct);
+}
+function setPct(pct,detail){
+  document.getElementById('pbar-fill').style.width=pct+'%';
+  if(detail)document.getElementById('pdetail').textContent=detail;
+}
+function tab(id,btn){
+  document.querySelectorAll('.tpanel').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.tb').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');btn.classList.add('on');
+}
+
+// Init layout
+(()=>{const el=document.getElementById('layout');for(let i=1;i<=10;i++)el.innerHTML+=`<option>${i}</option>`;el.value=4;})();
+
+// ===== KOP LINES =====
+function getKopLines(){
+  const k1=(document.getElementById('kop1')||{value:'DINAS PENDIDIKAN DAN KEBUDAYAAN'}).value.trim();
+  const dist=(document.getElementById('district')||{value:'NUSAWUNGU'}).value.trim();
+  const k3=(document.getElementById('kop3')||{value:'SEKOLAH DASAR NEGERI'}).value.trim();
+  const sch=(document.getElementById('school')||{value:'KLUMPRIT 04'}).value.trim();
+  const k5=(document.getElementById('kop5')||{value:''}).value.trim();
+  const lines=[k1,`KECAMATAN ${dist}`,k3,sch];
+  if(k5)lines.push(k5);
+  return lines;
+}
+function resetKop(){
+  document.getElementById('kop1').value='DINAS PENDIDIKAN DAN KEBUDAYAAN';
+  document.getElementById('kop3').value='SEKOLAH DASAR NEGERI';
+  document.getElementById('kop5').value='';
+  gen();notif('Kop direset ke default');
+}
+
+// ===== COLUMN DETECT =====
+const CN=['nama','nama siswa','nama lengkap','nama peserta','peserta didik'];
+const CNISN=['nisn','no nisn','nomor nisn','no. nisn'];
+const CK=['kelas','rombel','kls','tingkat'];
+function detectCol(keys,targets){for(const t of targets){const f=keys.find(k=>k.toLowerCase().trim()===t.toLowerCase());if(f)return f;}return null;}
+function normSiswa(raw){
+  if(!raw.length)return[];
+  const keys=Object.keys(raw[0]);
+  const cN=detectCol(keys,CN)||keys[0],cNISN=detectCol(keys,CNISN),cK=detectCol(keys,CK);
+  return raw.map(r=>({nama:String(r[cN]||'').trim(),nisn:cNISN?String(r[cNISN]||'').trim():'',kelas:cK?parseInt(r[cK])||0:0}));
+}
+
+// ===== IMPORT XLSX =====
+document.getElementById('xlsxFile').onchange=function(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{processSiswa(normSiswa(XLSX.utils.sheet_to_json(XLSX.read(ev.target.result,{type:'array'}).Sheets[XLSX.read(ev.target.result,{type:'array'}).SheetNames[0]],{defval:''})),'XLSX/CSV');};
+  r.readAsArrayBuffer(f);
+};
+
+// ===== IMPORT WORD =====
+document.getElementById('wordFile').onchange=function(e){
+  const f=e.target.files[0];if(!f)return;
+  if(!window.mammoth){notif('mammoth.js tidak tersedia','#ef4444');return;}
+  const r=new FileReader();
+  r.onload=ev=>mammoth.extractRawText({arrayBuffer:ev.target.result}).then(res=>{
+    const p=parseTextSiswa(res.value);
+    if(p.length)processSiswa(p,'Word (.docx)');
+    else notif('Format tidak dikenal. Coba: Nama|NISN|Kelas per baris','#f59e0b');
+  }).catch(()=>notif('Gagal baca Word','#ef4444'));
+  r.readAsArrayBuffer(f);
+};
+
+// ===== IMPORT PDF =====
+document.getElementById('pdfFile').onchange=function(e){
+  const f=e.target.files[0];if(!f)return;
+  const pdfjsLib=window['pdfjs-dist/build/pdf'];
+  if(!pdfjsLib){notif('pdf.js tidak tersedia','#ef4444');return;}
+  const r=new FileReader();
+  r.onload=async ev=>{
+    try{
+      const pdf=await pdfjsLib.getDocument({data:ev.target.result}).promise;
+      let txt='';
+      for(let i=1;i<=pdf.numPages;i++){const pg=await pdf.getPage(i);const tc=await pg.getTextContent();txt+=tc.items.map(it=>it.str).join(' ')+'\n';}
+      const p=parseTextSiswa(txt);
+      if(p.length)processSiswa(p,'PDF');
+      else notif('Format tidak dikenal dalam PDF','#f59e0b');
+    }catch(err){notif('Gagal baca PDF','#ef4444');}
+  };
+  r.readAsArrayBuffer(f);
+};
+
+function parseTextSiswa(text){
+  const lines=text.split('\n').map(l=>l.trim()).filter(l=>l.length>2);
+  const res=[];
+  for(const line of lines){
+    if(/^(no[\.\s]?|nama|nisn|kelas|peserta)/i.test(line))continue;
+    const parts=line.split(/[|\t;]/).map(p=>p.trim());
+    if(parts.length>=2){
+      const nama=parts[0].replace(/^\d+[\.\)]\s*/,'').trim();
+      const nisn=parts.find(p=>/^\d{8,12}$/.test(p.replace(/\s/,'')))||'';
+      const kls=parts.find(p=>/^[1-6]$/.test(p.trim()))||'';
+      if(nama.length>1){res.push({nama,nisn:nisn.replace(/\s/,''),kelas:parseInt(kls)||0});continue;}
+    }
+    const m=line.match(/^(?:\d+[\.\)]?\s+)?(.+?)\s+(\d{8,12})\s+([1-6])$/);
+    if(m)res.push({nama:m[1].trim(),nisn:m[2],kelas:parseInt(m[3])});
+  }
+  return res;
+}
+
+function processSiswa(list,src){
+  siswa=list.sort((a,b)=>a.kelas-b.kelas);
+  const h=[0,0,0,0,0,0];
+  siswa.forEach(s=>{if(s.kelas>=1&&s.kelas<=6)h[s.kelas-1]++;});
+  ['j1','j2','j3','j4','j5','j6'].forEach((id,i)=>document.getElementById(id).value=h[i]);
+  document.getElementById('importStatus').innerHTML=
+    `<span style="color:#059669;font-weight:600">✓ ${list.length} siswa diimport dari ${src}</span>`;
+  notif(`${list.length} siswa diimport dari ${src}`);
+  gen();
+}
+
+// ===== IMPORT TEMPLATE XLSX =====
+document.getElementById('xlsxTmpl').onchange=function(e){
+  const f=e.target.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    const wb=XLSX.read(ev.target.result,{type:'array'});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws,{header:1,defval:''});
+    const d={};
+    rows.forEach(row=>{if(row[0]&&row[1]!==undefined)d[String(row[0]).trim()]=row[1];});
+    applyTmpl(d);gen();notif('Template XLSX diimport!');
+  };
+  r.readAsArrayBuffer(f);
+  e.target.value='';
+};
+
+// ===== LOGO =====
+document.getElementById('logoFile').onchange=function(e){
+  const r=new FileReader();r.onload=x=>{logo=x.target.result;gen();};r.readAsDataURL(e.target.files[0]);
+};
+function clearLogo(){logo='';document.getElementById('logoFile').value='';gen();}
+
+// ===== PAPER =====
+const PAPERS={A4:{w:210,h:297},F4:{w:215,h:330},Legal:{w:216,h:356},Letter:{w:216,h:279}};
+function onPaper(){document.getElementById('customRow').style.display=document.getElementById('paper').value==='Custom'?'grid':'none';gen();}
+function getPaperDims(){
+  const p=document.getElementById('paper').value,o=document.getElementById('orient').value;
+  let w,h;
+  if(p==='Custom'){w=parseInt(document.getElementById('cwW').value)||210;h=parseInt(document.getElementById('cwH').value)||297;}
+  else{const d=PAPERS[p]||PAPERS.A4;w=d.w;h=d.h;}
+  return o==='landscape'?{w:h,h:w}:{w,h};
+}
+
+// ===== SISWA LIST =====
+function buildList(){
+  if(siswa.length)return siswa;
+  const list=[];
+  [1,2,3,4,5,6].forEach(k=>{
+    const cnt=parseInt(document.getElementById('j'+k).value)||0;
+    for(let i=0;i<cnt;i++)list.push({nama:'',nisn:'',kelas:k});
+  });
+  return list;
+}
+
+function assignNomor(list){
+  const mode=document.getElementById('modeN').value;
+  if(mode==='reset'){const c={};list.forEach(s=>{if(!c[s.kelas])c[s.kelas]=0;s._no=++c[s.kelas];});}
+  else list.forEach((s,i)=>s._no=i+1);
+}
+
+// ===== GET OPTS =====
+function getOpts(){
+  return{
+    fSz:parseInt(document.getElementById('fontSize').value)||60,
+    fKop:parseInt(document.getElementById('fontKop').value)||10,
+    fNama:parseInt(document.getElementById('fontNama').value)||9,
+    fNISN:parseInt(document.getElementById('fontNISN').value)||9,
+    fKls:parseInt(document.getElementById('fontKls').value)||11,
+    lSz:parseInt(document.getElementById('logoSz').value)||45,
+    qSz:parseInt(document.getElementById('qrSz').value)||48,
+    cH:parseInt(document.getElementById('cardH').value)||220,
+    doKop:document.getElementById('showKop').checked,
+    doLogo:document.getElementById('showLogo').checked&&!!logo,
+    doKelas:document.getElementById('showKelas').checked,
+    doNama:document.getElementById('showNama').checked,
+    doNISN:document.getElementById('showNISN').checked,
+    doQR:document.getElementById('showQR').checked,
+    doCrop:document.getElementById('cropMark').checked,
+    kopLines:getKopLines(),
+  };
+}
+
+// ===== MAKE CARD (PREVIEW — uses flex + optional drag abs) =====
+function makeCard(s,O,isFirst){
+  const {fSz,fKop,fNama,fNISN,fKls,lSz,qSz,cH,doKop,doLogo,doKelas,doNama,doNISN,doQR,doCrop,kopLines}=O;
+  const noStr=String(s._no).padStart(2,'0'),kelStr=s.kelas?`${s.kelas}`:'';
+
+  const card=document.createElement('div');
+  card.className='card';
+  card.style.height=cH+'px';
+
+  if(doCrop)['cm-tl','cm-tr','cm-bl','cm-br'].forEach(c=>{const el=document.createElement('span');el.className=c;card.appendChild(el);});
+
+  const de=editMode&&isFirst;
+  if(de)card.classList.add('drag-mode');
+
+  function mkEl(key,cls,content,style){
+    const d=document.createElement('div');
+    d.className=`cel ${cls}`;
+    d.dataset.key=key;
+    if(de){
+      const pos=elPos[key]||DEF_POS[key];
+      d.style.left=pos.x+'%';d.style.top=pos.y+'%';
+      const tag=document.createElement('span');tag.className='el-tag';tag.textContent=key.toUpperCase();d.appendChild(tag);
+    }
+    if(style)Object.assign(d.style,style);
+    d.insertAdjacentHTML('beforeend',content);
+    return d;
+  }
+
+  if(doLogo&&logo)card.appendChild(mkEl('logo','c-logo',`<img src="${logo}" width="${lSz}" height="${lSz}" style="object-fit:contain;display:block;margin:0 auto">`,{}));
+  if(doKop)card.appendChild(mkEl('kop','c-kop',kopLines.join('<br>'),{fontSize:fKop+'px',fontWeight:'700'}));
+  card.appendChild(mkEl('no','c-no',noStr,{fontSize:fSz+'px'}));
+  if(doKelas&&kelStr)card.appendChild(mkEl('kelas','c-kelas','KELAS '+kelStr,{fontSize:fKls+'px'}));
+  if(doNama&&s.nama)card.appendChild(mkEl('nama','c-nama',s.nama,{fontSize:fNama+'px'}));
+  if(doNISN&&s.nisn)card.appendChild(mkEl('nisn','c-nisn','NISN: '+s.nisn,{fontSize:fNISN+'px',color:'#555'}));
+  if(doQR){
+    const qd=mkEl('qr','c-qr','',{});
+    card.appendChild(qd);
+    setTimeout(()=>{try{new QRCode(qd,{text:`Nama: ${s.nama||'—'}\nNISN: ${s.nisn||'—'}\nKelas: ${kelStr||'—'}\nNomor Meja: ${noStr}`,width:qSz,height:qSz,correctLevel:QRCode.CorrectLevel.M});}catch(e){}},0);
+  }
+  return card;
+}
+
+// ===== MAKE CARD FOR PDF — pure flex, no absolute, no transform =====
+// This is the reliable renderer for PDF export
+function makeCardPDF(s,O){
+  const {fSz,fKop,fNama,fNISN,fKls,lSz,qSz,cH,doKop,doLogo,doKelas,doNama,doNISN,doQR,doCrop,kopLines}=O;
+  const noStr=String(s._no).padStart(2,'0'),kelStr=s.kelas?`${s.kelas}`:'';
+
+  const card=document.createElement('div');
+  card.style.cssText=`
+    border:1.5px solid #000;background:#fff;color:#000;
+    height:${cH}px;position:relative;overflow:hidden;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:5px;text-align:center;gap:1px;
+    font-family:Arial,Helvetica,sans-serif;
+  `;
+
+  if(doCrop){
+    const cms=[
+      {top:'-5px',left:'-5px',borderTop:'1px solid #000',borderLeft:'1px solid #000'},
+      {top:'-5px',right:'-5px',borderTop:'1px solid #000',borderRight:'1px solid #000'},
+      {bottom:'-5px',left:'-5px',borderBottom:'1px solid #000',borderLeft:'1px solid #000'},
+      {bottom:'-5px',right:'-5px',borderBottom:'1px solid #000',borderRight:'1px solid #000'},
+    ];
+    cms.forEach(s=>{const el=document.createElement('span');el.style.cssText=`position:absolute;width:10px;height:10px;${Object.entries(s).map(([k,v])=>k.replace(/[A-Z]/g,m=>'-'+m.toLowerCase())+':'+v).join(';')}`;card.appendChild(el);});
+  }
+
+  if(doLogo&&logo){
+    const d=document.createElement('img');
+    d.src=logo;d.width=lSz;d.height=lSz;d.style.cssText='object-fit:contain;display:block;flex-shrink:0';
+    card.appendChild(d);
+  }
+
+  if(doKop){
+    const d=document.createElement('div');
+    d.style.cssText=`font-size:${fKop}px;font-weight:700;line-height:1.3;text-align:center;flex-shrink:0;color:#000`;
+    d.innerHTML=kopLines.join('<br>');
+    card.appendChild(d);
+  }
+
+  const noDiv=document.createElement('div');
+  noDiv.style.cssText=`font-size:${fSz}px;font-weight:900;line-height:1;flex-shrink:0;color:#000`;
+  noDiv.textContent=noStr;
+  card.appendChild(noDiv);
+
+  if(doKelas&&kelStr){
+    const d=document.createElement('div');
+    d.style.cssText=`font-size:${fKls}px;font-weight:600;flex-shrink:0;color:#000`;
+    d.textContent='KELAS '+kelStr;
+    card.appendChild(d);
+  }
+
+  if(doNama&&s.nama){
+    const d=document.createElement('div');
+    d.style.cssText=`font-size:${fNama}px;flex-shrink:0;color:#000`;
+    d.textContent=s.nama;
+    card.appendChild(d);
+  }
+
+  if(doNISN&&s.nisn){
+    const d=document.createElement('div');
+    d.style.cssText=`font-size:${fNISN}px;color:#555;flex-shrink:0`;
+    d.textContent='NISN: '+s.nisn;
+    card.appendChild(d);
+  }
+
+  if(doQR){
+    const qd=document.createElement('div');
+    qd.style.cssText='display:flex;justify-content:center;align-items:center;flex-shrink:0';
+    card.appendChild(qd);
+    setTimeout(()=>{try{new QRCode(qd,{text:`Nama: ${s.nama||'—'}\nNISN: ${s.nisn||'—'}\nKelas: ${kelStr||'—'}\nNomor Meja: ${noStr}`,width:qSz,height:qSz,correctLevel:QRCode.CorrectLevel.M});}catch(e){}},0);
+  }
+
+  return card;
+}
+
+// ===== BUILD PAGE FOR PDF =====
+function buildPDFPage(siswaList,renderW){
+  const cols=parseInt(document.getElementById('layout').value)||4;
+  const gap=parseInt(document.getElementById('cardGap').value)||6;
+  const O=getOpts();
+
+  const wrap=document.createElement('div');
+  wrap.style.cssText=`
+    width:${renderW}px;background:#fff;
+    font-family:Arial,Helvetica,sans-serif;
+    padding:0;margin:0;
+  `;
+
+  const grid=document.createElement('div');
+  grid.style.cssText=`
+    display:grid;
+    grid-template-columns:repeat(${cols},1fr);
+    gap:${gap}px;
+    background:#fff;
+  `;
+
+  siswaList.forEach(s=>{grid.appendChild(makeCardPDF(s,O));});
+  wrap.appendChild(grid);
+  return wrap;
+}
+
+// ===== PREVIEW GENERATE =====
+function gen(){
+  const wrap=document.getElementById('cards');wrap.innerHTML='';
+  const all=buildList();assignNomor(all);
+  const fk=parseInt(document.getElementById('filterK').value)||0;
+  const cols=parseInt(document.getElementById('layout').value)||4;
+  const gap=parseInt(document.getElementById('cardGap').value)||6;
+  const doZig=document.getElementById('zigzag').checked;
+  const O=getOpts();
+  let filtered=fk?all.filter(s=>s.kelas===fk):[...all];
+  if(doZig){let rows=[];const tmp=[...filtered];while(tmp.length)rows.push(tmp.splice(0,cols));filtered=rows.flatMap((r,i)=>i%2?[...r].reverse():r);}
+  wrap.style.gridTemplateColumns=`repeat(${cols},1fr)`;wrap.style.gap=gap+'px';
+  filtered.forEach((s,idx)=>wrap.appendChild(makeCard(s,O,editMode&&idx===0)));
+  if(editMode){wrap.classList.add('edit-first');const fc=wrap.querySelector('.card.drag-mode');if(fc)setupDrag(fc);}
+  else wrap.classList.remove('edit-first');
+  updateStats(all);
+  document.getElementById('previewInfo').textContent=`${fk?'Kelas '+fk:'Semua Kelas'} — ${filtered.length} kartu`;
+}
+
+// ===== DRAG =====
+function setupDrag(card){card.querySelectorAll('.cel').forEach(el=>{el.addEventListener('mousedown',startDrag);el.addEventListener('touchstart',startDragT,{passive:false});});}
+function startDrag(e){if(e.target.classList.contains('el-tag'))return;e.preventDefault();doDrag(e.currentTarget,e.clientX,e.clientY);}
+function startDragT(e){e.preventDefault();const t=e.touches[0];doDrag(e.currentTarget,t.clientX,t.clientY);}
+function doDrag(el,sx,sy){
+  const card=el.parentElement,cr=card.getBoundingClientRect(),key=el.dataset.key;
+  const pos=elPos[key]||deepClone(DEF_POS[key]);
+  const slx=pos.x/100*cr.width,sly=pos.y/100*cr.height;
+  el.classList.add('dragging');
+  function mv(ex,ey){
+    const nx=Math.max(0,Math.min(cr.width,slx+ex-sx));
+    const ny=Math.max(0,Math.min(cr.height,sly+ey-sy));
+    el.style.left=(nx/cr.width*100)+'%';el.style.top=(ny/cr.height*100)+'%';
+  }
+  function done(ex,ey){
+    const nx=Math.max(0,Math.min(cr.width,slx+ex-sx));
+    const ny=Math.max(0,Math.min(cr.height,sly+ey-sy));
+    elPos[key]={x:nx/cr.width*100,y:ny/cr.height*100};saveElPos();
+    el.classList.remove('dragging');
+    document.removeEventListener('mousemove',onMM);document.removeEventListener('mouseup',onMU);
+    document.removeEventListener('touchmove',onTM);document.removeEventListener('touchend',onTE);
+    document.querySelectorAll(`.cel[data-key="${key}"]`).forEach(e=>{e.style.left=elPos[key].x+'%';e.style.top=elPos[key].y+'%';});
+  }
+  function onMM(e){mv(e.clientX,e.clientY);}function onMU(e){done(e.clientX,e.clientY);}
+  function onTM(e){const t=e.touches[0];mv(t.clientX,t.clientY);}function onTE(e){const t=e.changedTouches[0];done(t.clientX,t.clientY);}
+  document.addEventListener('mousemove',onMM);document.addEventListener('mouseup',onMU);
+  document.addEventListener('touchmove',onTM,{passive:false});document.addEventListener('touchend',onTE);
+}
+function toggleEdit(){editMode=!editMode;document.getElementById('editBar').classList.toggle('show',editMode);gen();if(editMode)notif('Edit Mode ON — seret elemen di kartu pertama','#3b82f6');else notif('Edit Mode OFF — posisi tersimpan');}
+
+// ===== STATS =====
+function updateStats(all){
+  const c=[0,0,0,0,0,0];all.forEach(s=>{if(s.kelas>=1&&s.kelas<=6)c[s.kelas-1]++;});
+  const tot=c.reduce((a,b)=>a+b,0);
+  document.getElementById('stats').innerHTML=`<h4>📊 Total: ${tot} siswa</h4>
+  <div class="sboxes">${c.map((v,i)=>`<div class="sbox"><div class="sn">${v}</div><div class="sl">Kelas ${i+1}</div></div>`).join('')}</div>`;
+}
+
+// ===== DARK MODE =====
+function toggleDark(){document.body.classList.toggle('dark');localStorage.setItem('nmv9_dark',document.body.classList.contains('dark')?'1':'0');}
+if(localStorage.getItem('nmv9_dark')==='1')document.body.classList.add('dark');
+
+// ===== TEMPLATE =====
+const TIDS=['school','district','layout','paper','orient','fontSize','fontKop','fontNama','fontNISN','fontKls','cardH','logoSz','qrSz','cardGap','filterK','modeN','mt','mb','ml','mr','j1','j2','j3','j4','j5','j6','cwW','cwH','kop1','kop3','kop5'];
+const TCKS=['showKop','showKelas','showNama','showNISN','showLogo','showQR','cropMark','zigzag'];
+function getTmpl(){
+  const d={};
+  TIDS.forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.value;});
+  TCKS.forEach(id=>{const el=document.getElementById(id);if(el)d[id]=el.checked;});
+  d._pos=JSON.stringify(elPos);d._quality=pdfQuality;
+  return d;
+}
+function applyTmpl(d){
+  TIDS.forEach(id=>{const el=document.getElementById(id);if(el&&d[id]!==undefined)el.value=d[id];});
+  TCKS.forEach(id=>{const el=document.getElementById(id);if(el&&d[id]!==undefined)el.checked=(d[id]==='true'||d[id]===true);});
+  if(d._pos){try{elPos=JSON.parse(d._pos);saveElPos();}catch(e){}}
+  if(d._quality){pdfQuality=d._quality;setQuality(d._quality);}
+  onPaper();
+}
+function saveTmpl(){localStorage.setItem('nmv9_tmpl',JSON.stringify(getTmpl()));notif('Template tersimpan!');}
+function loadTmpl(){const r=localStorage.getItem('nmv9_tmpl');if(!r){notif('Belum ada template!','#ef4444');return;}applyTmpl(JSON.parse(r));gen();notif('Template dimuat!');}
+function exportTmplJSON(){const b=new Blob([JSON.stringify(getTmpl(),null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='template-nomor-meja-v9.json';a.click();notif('JSON diekspor!');}
+function importTmplJSON(inp){const f=inp.files[0];if(!f)return;const r=new FileReader();r.onload=ev=>{try{applyTmpl(JSON.parse(ev.target.result));gen();notif('Template JSON diimport!');}catch(e){notif('File tidak valid!','#ef4444');}};r.readAsText(f);inp.value='';}
+
+// ============================================================
+// ===== PDF ENGINE — PAGE BY PAGE, NO CUT ==================
+// ============================================================
+async function buildPDF(siswaList, filename){
+  const {jsPDF}=window.jspdf;
+  const dims=getPaperDims();
+  const paper_v=document.getElementById('paper').value;
+  const orient_v=document.getElementById('orient').value;
+  const mt=parseInt(document.getElementById('mt').value)||10;
+  const mb=parseInt(document.getElementById('mb').value)||10;
+  const ml=parseInt(document.getElementById('ml').value)||10;
+  const mr=parseInt(document.getElementById('mr').value)||10;
+  const pageW_mm=dims.w-ml-mr;
+  const pageH_mm=dims.h-mt-mb;
+  const cols=parseInt(document.getElementById('layout').value)||4;
+  const cardH=parseInt(document.getElementById('cardH').value)||220;
+  const gap=parseInt(document.getElementById('cardGap').value)||6;
+
+  // Render at RENDER_W pixels wide (= pageW_mm in the PDF)
+  const RENDER_W=Math.max(700,cols*180);
+
+  // Calculate how many rows fit per page
+  const pxPerMm=RENDER_W/pageW_mm;
+  const rowH=cardH+gap;
+  const pageH_px=pageH_mm*pxPerMm;
+  const rowsPerPage=Math.max(1,Math.floor((pageH_px+gap)/rowH));
+  const cardsPerPage=rowsPerPage*cols;
+
+  const fmt=paper_v==='Custom'?[dims.w,dims.h]:paper_v.toLowerCase();
+  const doc=new jsPDF({unit:'mm',format:fmt,orientation:orient_v});
+  const {scale,jpegQ}=getQualityParams();
+
+  const totalPages=Math.ceil(siswaList.length/cardsPerPage);
+  const doQR=document.getElementById('showQR').checked;
+  const qrWait=doQR?Math.min(150*rowsPerPage,800):80;
+
+  for(let pi=0;pi<totalPages;pi++){
+    const slice=siswaList.slice(pi*cardsPerPage,(pi+1)*cardsPerPage);
+    setPct(Math.round(((pi+0.5)/totalPages)*88)+5,`Halaman ${pi+1}/${totalPages} — ${slice.length} kartu`);
+
+    const node=buildPDFPage(slice,RENDER_W);
+    node.style.cssText+=`;position:fixed;left:-9999px;top:0;z-index:-1;`;
+    document.body.appendChild(node);
+
+    // Wait for QR codes to render
+    await new Promise(r=>setTimeout(r,qrWait));
+
+    let canvas;
+    try{
+      canvas=await html2canvas(node,{
+        scale,
+        useCORS:true,
+        backgroundColor:'#ffffff',
+        logging:false,
+        width:RENDER_W,
+        windowWidth:RENDER_W,
+        imageTimeout:0,
+        allowTaint:false,
+      });
+    }finally{
+      if(document.body.contains(node))document.body.removeChild(node);
+    }
+
+    if(pi>0)doc.addPage();
+
+    const imgData=canvas.toDataURL('image/jpeg',jpegQ);
+    // img height in mm (preserve aspect ratio, fit to page width)
+    const imgH_mm=(canvas.height/canvas.width)*pageW_mm;
+    doc.addImage(imgData,'JPEG',ml,mt,pageW_mm,imgH_mm);
+  }
+
+  setPct(95,'Menyimpan file...');
+  doc.save(filename);
+  await new Promise(r=>setTimeout(r,300));
+}
+
+async function exportPDFAll(){
+  const all=buildList();assignNomor(all);
+  const fk=parseInt(document.getElementById('filterK').value)||0;
+  const list=fk?all.filter(s=>s.kelas===fk):all;
+  if(!list.length){notif('Tidak ada data!','#ef4444');return;}
+  showProg(true,'Membuat PDF...',5,'Mempersiapkan...');
+  try{
+    await buildPDF(list,'NomorMeja-Semua.pdf');
+    showProg(false);
+    notif('✓ PDF berhasil diekspor!');
+  }catch(err){
+    showProg(false);
+    console.error(err);
+    notif('Gagal: '+err.message,'#ef4444');
+  }
+}
+
+async function exportPDFByKelas(){
+  const {jsPDF}=window.jspdf;
+  const all=buildList();assignNomor(all);
+  const byK={1:[],2:[],3:[],4:[],5:[],6:[]};
+  all.forEach(s=>{if(byK[s.kelas])byK[s.kelas].push(s);});
+
+  const dims=getPaperDims();
+  const paper_v=document.getElementById('paper').value;
+  const orient_v=document.getElementById('orient').value;
+  const mt=parseInt(document.getElementById('mt').value)||10;
+  const mb=parseInt(document.getElementById('mb').value)||10;
+  const ml=parseInt(document.getElementById('ml').value)||10;
+  const mr=parseInt(document.getElementById('mr').value)||10;
+  const pageW_mm=dims.w-ml-mr;
+  const pageH_mm=dims.h-mt-mb;
+  const cols=parseInt(document.getElementById('layout').value)||4;
+  const cardH=parseInt(document.getElementById('cardH').value)||220;
+  const gap=parseInt(document.getElementById('cardGap').value)||6;
+  const RENDER_W=Math.max(700,cols*180);
+  const pxPerMm=RENDER_W/pageW_mm;
+  const rowH=cardH+gap;
+  const rowsPerPage=Math.max(1,Math.floor((pageH_mm*pxPerMm+gap)/rowH));
+  const cardsPerPage=rowsPerPage*cols;
+  const fmt=paper_v==='Custom'?[dims.w,dims.h]:paper_v.toLowerCase();
+  const {scale,jpegQ}=getQualityParams();
+  const doQR=document.getElementById('showQR').checked;
+  const qrWait=doQR?Math.min(150*rowsPerPage,800):80;
+
+  const zip=new JSZip();let hasData=false;
+  showProg(true,'Membuat ZIP PDF per kelas...',3,'Mempersiapkan...');
+
+  try{
+    for(let k=1;k<=6;k++){
+      const list=byK[k];if(!list||!list.length)continue;
+      hasData=true;
+      setPct(3+(k-1)*13,`Kelas ${k} — ${list.length} siswa`);
+
+      const doc=new jsPDF({unit:'mm',format:fmt,orientation:orient_v});
+      const pages=Math.ceil(list.length/cardsPerPage);
+
+      for(let pi=0;pi<pages;pi++){
+        const slice=list.slice(pi*cardsPerPage,(pi+1)*cardsPerPage);
+        const node=buildPDFPage(slice,RENDER_W);
+        node.style.cssText+=`;position:fixed;left:-9999px;top:0;z-index:-1;`;
+        document.body.appendChild(node);
+        await new Promise(r=>setTimeout(r,qrWait));
+
+        let canvas;
+        try{
+          canvas=await html2canvas(node,{scale,useCORS:true,backgroundColor:'#ffffff',logging:false,width:RENDER_W,windowWidth:RENDER_W,imageTimeout:0,allowTaint:false});
+        }finally{if(document.body.contains(node))document.body.removeChild(node);}
+
+        if(pi>0)doc.addPage();
+        const imgData=canvas.toDataURL('image/jpeg',jpegQ);
+        const imgH_mm=(canvas.height/canvas.width)*pageW_mm;
+        doc.addImage(imgData,'JPEG',ml,mt,pageW_mm,imgH_mm);
+      }
+      zip.file(`Kelas${k}.pdf`,doc.output('blob'));
+    }
+
+    if(!hasData){showProg(false);notif('Tidak ada data!','#ef4444');return;}
+    setPct(88,'Membuat ZIP...');
+    const zipBlob=await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
+    const a=document.createElement('a');a.href=URL.createObjectURL(zipBlob);a.download='NomorMeja-PerKelas.zip';a.click();
+    showProg(false);
+    notif('✓ ZIP per kelas berhasil!');
+  }catch(err){
+    showProg(false);console.error(err);
+    notif('Gagal: '+err.message,'#ef4444');
+  }
+}
+
+// ===== IMAGE EXPORT =====
+function exportPNG(){notif('Mengekspor PNG...');html2canvas(document.getElementById('preview'),{scale:2,useCORS:true,backgroundColor:'#fff'}).then(c=>{const a=document.createElement('a');a.href=c.toDataURL('image/png');a.download='nomor-meja.png';a.click();notif('✓ PNG diekspor!');});}
+function exportJPG(){notif('Mengekspor JPG...');html2canvas(document.getElementById('preview'),{scale:2,useCORS:true,backgroundColor:'#fff'}).then(c=>{const a=document.createElement('a');a.href=c.toDataURL('image/jpeg',0.95);a.download='nomor-meja.jpg';a.click();notif('✓ JPG diekspor!');});}
+
+// ===== INIT =====
+(()=>{
+  const r=localStorage.getItem('nmv9_tmpl');
+  if(r){try{applyTmpl(JSON.parse(r));}catch(e){}}
+  gen();
+})();
+</script>
+</body>
+</html>
